@@ -1,0 +1,713 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Noto+Sans+Devanagari:wght@300;400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#c9a227;--gold2:#f0c040;--deep:#0a0612;--mid:#120b20;--card:#1a1030;
+  --accent:#7c3aed;--accent2:#a855f7;--red:#e53e3e;--green:#38a169;--blue:#3182ce;
+  --orange:#dd6b20;--text:#e2d9f3;--muted:#8b7ca8;
+}
+body{background:var(--deep);color:var(--text);font-family:'Noto Sans Devanagari',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 20%,rgba(124,58,237,0.15) 0%,transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(201,162,39,0.1) 0%,transparent 60%);pointer-events:none;z-index:0}
+
+/* HEADER */
+.header{text-align:center;padding:2.5rem 1rem 1.5rem;position:relative;z-index:1}
+.header-title{font-family:'Cinzel',serif;font-size:clamp(1.4rem,4vw,2.2rem);font-weight:900;color:var(--gold2);letter-spacing:2px;text-shadow:0 0 30px rgba(240,192,64,0.4)}
+.header-sub{font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--muted);letter-spacing:3px;margin-top:6px}
+.birth-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px;font-family:'Space Mono',monospace;font-size:0.65rem}
+.birth-tag{background:rgba(124,58,237,0.2);border:1px solid rgba(124,58,237,0.4);padding:4px 12px;border-radius:20px;color:var(--accent2)}
+
+/* NAV TABS */
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 1rem 1.2rem;position:relative;z-index:1}
+.tab{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:0.75rem;color:var(--muted);transition:all 0.3s;font-family:'Noto Sans Devanagari',sans-serif}
+.tab:hover{border-color:var(--accent);color:var(--accent2)}
+.tab.active{background:linear-gradient(135deg,rgba(124,58,237,0.3),rgba(201,162,39,0.2));border-color:var(--gold);color:var(--gold2);box-shadow:0 0 20px rgba(201,162,39,0.15)}
+
+/* MAIN CONTENT */
+.content{max-width:900px;margin:0 auto;padding:0 1rem 4rem;position:relative;z-index:1}
+.section{display:none;animation:fadeIn 0.4s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:1.2rem 1.4rem;margin-bottom:1rem;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.card.gold::before{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.card.purple::before{background:linear-gradient(90deg,transparent,var(--accent2),transparent)}
+.card.red::before{background:linear-gradient(90deg,transparent,var(--red),transparent)}
+.card.green::before{background:linear-gradient(90deg,transparent,var(--green),transparent)}
+.card.blue::before{background:linear-gradient(90deg,transparent,var(--blue),transparent)}
+.card.orange::before{background:linear-gradient(90deg,transparent,var(--orange),transparent)}
+
+.card-title{font-family:'Cinzel',serif;font-size:0.95rem;font-weight:600;color:var(--gold2);margin-bottom:0.8rem;display:flex;align-items:center;gap:8px}
+.card-icon{font-size:1.1rem}
+.card p{font-size:0.82rem;line-height:1.8;color:var(--text);margin-bottom:0.5rem}
+.card p:last-child{margin-bottom:0}
+.highlight{color:var(--gold2);font-weight:600}
+.warn{color:#fc8181}
+.good{color:#68d391}
+.info{color:#90cdf4}
+.orange-t{color:#fbd38d}
+
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.8rem}
+@media(max-width:600px){.grid2,.grid3{grid-template-columns:1fr}}
+
+/* PLANET TABLE */
+.planet-table{width:100%;border-collapse:collapse;font-size:0.75rem;font-family:'Space Mono',monospace}
+.planet-table th{background:rgba(124,58,237,0.3);color:var(--gold2);padding:8px 10px;text-align:left;font-family:'Cinzel',serif;font-size:0.7rem;letter-spacing:1px}
+.planet-table td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,0.06);color:var(--text);font-size:0.72rem}
+.planet-table tr:hover td{background:rgba(255,255,255,0.04)}
+
+/* NAME CARDS */
+.name-card{padding:10px 14px;border-radius:10px;margin-bottom:8px;border-left:3px solid}
+.name-good{background:rgba(56,161,105,0.1);border-color:var(--green)}
+.name-bad{background:rgba(229,62,62,0.1);border-color:var(--red)}
+.name-neutral{background:rgba(49,130,206,0.1);border-color:var(--blue)}
+.name-card .nname{font-family:'Cinzel',serif;font-size:0.9rem;font-weight:600;margin-bottom:3px}
+.name-card p{font-size:0.78rem;margin:0;line-height:1.6}
+
+/* YEAR TIMELINE */
+.timeline{position:relative;padding-left:20px}
+.timeline::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,var(--accent),var(--gold),transparent)}
+.titem{position:relative;padding:10px 0 10px 16px;border-bottom:1px solid rgba(255,255,255,0.05)}
+.titem::before{content:'';position:absolute;left:-5px;top:50%;transform:translateY(-50%);width:8px;height:8px;border-radius:50%;border:2px solid var(--gold)}
+.titem.now::before{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.titem.future::before{border-color:var(--accent)}
+.titem.past::before{border-color:var(--muted);background:var(--muted)}
+.t-year{font-family:'Cinzel',serif;font-size:0.8rem;color:var(--gold2);font-weight:600}
+.t-dasha{font-size:0.72rem;color:var(--accent2)}
+.t-text{font-size:0.78rem;color:var(--text);margin-top:3px;line-height:1.6}
+
+/* SHANI METER */
+.meter-bar{background:rgba(255,255,255,0.1);border-radius:20px;height:10px;margin:6px 0 2px;overflow:hidden}
+.meter-fill{height:100%;border-radius:20px;transition:width 1s ease}
+.meter-label{display:flex;justify-content:space-between;font-size:0.7rem;color:var(--muted)}
+
+/* RASHI BADGE */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.7rem;font-family:'Space Mono',monospace;margin:2px}
+.badge-gold{background:rgba(201,162,39,0.2);color:var(--gold2);border:1px solid rgba(201,162,39,0.4)}
+.badge-red{background:rgba(229,62,62,0.2);color:#fc8181;border:1px solid rgba(229,62,62,0.4)}
+.badge-green{background:rgba(56,161,105,0.2);color:#68d391;border:1px solid rgba(56,161,105,0.4)}
+.badge-blue{background:rgba(49,130,206,0.2);color:#90cdf4;border:1px solid rgba(49,130,206,0.4)}
+.badge-purple{background:rgba(124,58,237,0.2);color:var(--accent2);border:1px solid rgba(124,58,237,0.4)}
+
+/* ALERT BOX */
+.alert{border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:0.8rem;line-height:1.7}
+.alert-warn{background:rgba(229,62,62,0.1);border:1px solid rgba(229,62,62,0.3);color:#feb2b2}
+.alert-good{background:rgba(56,161,105,0.1);border:1px solid rgba(56,161,105,0.3);color:#9ae6b4}
+.alert-info{background:rgba(49,130,206,0.1);border:1px solid rgba(49,130,206,0.3);color:#bee3f8}
+.alert-gold{background:rgba(201,162,39,0.1);border:1px solid rgba(201,162,39,0.3);color:#fefcbf}
+
+/* DIVIDER */
+.divider{border:none;border-top:1px solid rgba(255,255,255,0.07);margin:1rem 0}
+
+/* SCROLL TO TOP */
+.sticker{position:fixed;bottom:20px;right:20px;background:var(--accent);color:#fff;border:none;border-radius:50%;width:40px;height:40px;cursor:pointer;font-size:1.2rem;z-index:100;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 15px rgba(124,58,237,0.5)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">✦ AMAN KUMAR YADAV ✦</div>
+  <div class="header-sub">BIRTH NAME: HARSH · JYOTISH LIFE GUIDE · PARASHARI SYSTEM</div>
+  <div class="birth-bar">
+    <span class="birth-tag">📅 05 Dec 2002</span>
+    <span class="birth-tag">🕘 ~9:15–9:45 PM</span>
+    <span class="birth-tag">📍 Varanasi, UP</span>
+    <span class="birth-tag">☾ Kumbha Rashi</span>
+    <span class="birth-tag">⭐ Shatabhisha Nakshatra</span>
+    <span class="birth-tag">🪐 Jupiter Mahadasha</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="show('overview')">🏠 Overview</div>
+  <div class="tab" onclick="show('graha')">🪐 Graha</div>
+  <div class="tab" onclick="show('shani')">⚫ Shani</div>
+  <div class="tab" onclick="show('naam')">📛 Naam & Trust</div>
+  <div class="tab" onclick="show('rishte')">💫 Rishte</div>
+  <div class="tab" onclick="show('ladkiyan')">💝 Ladkiyan</div>
+  <div class="tab" onclick="show('dasha')">⏳ Dasha / Future</div>
+  <div class="tab" onclick="show('career')">💼 Career</div>
+  <div class="tab" onclick="show('upay')">🙏 Upay</div>
+  <div class="tab" onclick="show('psychology')">🧠 Personality</div>
+</div>
+
+<div class="content">
+
+<!-- ====== OVERVIEW ====== -->
+<div id="overview" class="section active">
+  <div class="card gold">
+    <div class="card-title"><span class="card-icon">✨</span> Aapki Kundali Ka Saar</div>
+    <p>Aap ek <span class="highlight">Shatabhisha Nakshatra</span> ke native ho — jo "Sau Vaidyon" ka Nakshatra hai. Iska matlab hai aapke andar <span class="good">healing, research, aur deep thinking</span> ki extraordinary shakti hai. Aap ordinary nahi ho — aapka dimag kisi bhi cheez ki gehrai mein jaata hai jahan doosre sirf surface dekh ke chale jaate hain.</p>
+    <p>Aapka <span class="highlight">Jupiter Exalted (Uchcha)</span> hai Cancer mein — yeh ek bahut badi baat hai. Har 12 saal mein sirf ek baar aisa hota hai, aur aap is blessing ke saath paida hue ho. Iska matlab: aapki wisdom aur dharmic sense naturally zyada strong hai logo ki comparison mein.</p>
+    <p><span class="warn">Challenge:</span> Aap andar se bahut kuch feel karte ho lekin bahar express karna mushkil lagta hai. Log aapko kabhi kabhi "closed off" ya "serious" samajhte hain — yeh aapki weakness nahi, yeh Shatabhisha Moon ki signature hai.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card green">
+      <div class="card-title"><span class="card-icon">✅</span> Aapki Strengths</div>
+      <p>• <span class="good">Research mind</span> — kisi bhi topic ko deeply study karne ki power<br>
+      • <span class="good">Moral backbone</span> — Jupiter exalted = aap easily compromise nahi karte ethics pe<br>
+      • <span class="good">Resilience</span> — pressure mein toot-te nahi, Scorpio stellium deta hai yeh<br>
+      • <span class="good">Long-term thinker</span> — jab doosre 1 step sochte hain, aap 10 sochte ho<br>
+      • <span class="good">Loyal</span> — jo tumhara ban jaata hai, uske liye sab kuch karte ho</p>
+    </div>
+    <div class="card red">
+      <div class="card-title"><span class="card-icon">⚠️</span> Aapki Weaknesses</div>
+      <p>• <span class="warn">Over-analysis</span> — Mercury Rx Scorpio mein = decisions lene mein zyada time<br>
+      • <span class="warn">Emotional wall</span> — log feel karte hain tum dur rehte ho<br>
+      • <span class="warn">Secretive streak</span> — zaroorat se zyada chupaate ho<br>
+      • <span class="warn">Lone wolf</span> — help maangna mushkil lagta hai<br>
+      • <span class="warn">Shani ka bojh</span> — H12 Saturn: kabhi kabhi khud ko unnecessarily punish karte ho</p>
+    </div>
+  </div>
+
+  <div class="card purple">
+    <div class="card-title"><span class="card-icon">🎯</span> Aapka Life Purpose (Soul Mission)</div>
+    <p><span class="highlight">Atmakaraka Mercury hai</span> — iska matlab is janam mein aapki soul ki growth <span class="highlight">knowledge, communication aur truth-telling</span> se hogi. Aap kisi secret ya hidden truth ko logon tak pahunchaane ke liye aaye ho — chahe woh astrology ho, writing ho, research ho, ya koi aur form.</p>
+    <p>Jyeshtha Nakshatra ke Atmakaraka ka message hai: <span class="good">"Indra ki tarah akele bojh uthao, par phir bhi dharma mat chodo."</span></p>
+  </div>
+
+  <div class="card blue">
+    <div class="card-title"><span class="card-icon">🔑</span> Lagna Uncertainty (Important)</div>
+    <p>Aapka exact birth time unknown hai — <span class="warn">9:15–9:45 PM</span> ke beech Lagna <span class="highlight">Cancer (Karka)</span> se <span class="highlight">Leo (Simha)</span> mein shift hota hai approximately 9:32 PM pe.</p>
+    <p><span class="badge badge-gold">Cancer Lagna (probable)</span> — Jupiter exalted Lagna mein = Hamsa Yoga = extraordinary wisdom, grace, respect from scholars. Zyada spiritually oriented life.<br>
+    <span class="badge badge-purple">Leo Lagna</span> — Rahu 10th house = unconventional career, fame, recognition. More public-facing ambition.</p>
+    <p><span class="info">Tip:</span> Agar aapki life mein <span class="good">teachers, books, aur dharmic paths</span> zyada significant rahe hain — Cancer Lagna confirm. Agar <span class="info">career ambition aur public recognition</span> zyada drive karti hai — Leo Lagna.</p>
+  </div>
+</div>
+
+<!-- ====== GRAHA TABLE ====== -->
+<div id="graha" class="section">
+  <div class="card gold">
+    <div class="card-title"><span class="card-icon">🪐</span> Aapke 9 Grahas — Sthiti aur Prabhaav</div>
+    <table class="planet-table">
+      <tr><th>Graha</th><th>Rashi</th><th>Degree</th><th>Nakshatra</th><th>Sthiti</th><th>Aapke liye</th></tr>
+      <tr><td>☉ Surya</td><td>Vrishchika</td><td>19°41'</td><td>Jyeshtha P3</td><td class="orange-t">Shatru Rashi</td><td>Inner strength strong, public expression moderate</td></tr>
+      <tr><td>☾ Chandra</td><td>Kumbha</td><td>8°22'</td><td>Shatabhisha P1</td><td class="info">Shani-kshetra</td><td>Emotional depth, aloofness, research mind</td></tr>
+      <tr><td>♂ Mangal</td><td>Vrishchika</td><td>5°17'</td><td>Anuradha P4</td><td class="good">Sva Rashi (Own)</td><td>Willpower, investigation, strategic aggression</td></tr>
+      <tr><td>☿ Budha</td><td>Vrishchika</td><td>27°03'</td><td>Jyeshtha P4</td><td class="warn">Rx + Dagdha + Shatru</td><td>Deep thinker, slow to decide, occult intelligence</td></tr>
+      <tr><td>♃ Guru</td><td>Karka</td><td>23°51'</td><td>Ashlesha P4</td><td class="good">Uchcha + Rx</td><td>STRONGEST planet — wisdom, dharma, fortune</td></tr>
+      <tr><td>♀ Shukra</td><td>Makar</td><td>7°44'</td><td>Uttara Ashadha P2</td><td class="info">Mitra Rashi</td><td>Practical love, loyal in relationships</td></tr>
+      <tr><td>♄ Shani</td><td>Mithuna</td><td>23°54'</td><td>Punarvasu P3</td><td class="info">Mitra Rashi</td><td>Discipline, delays then rewards, H12/H11</td></tr>
+      <tr><td>☊ Rahu</td><td>Vrishabha</td><td>5°12'</td><td>Krittika P2</td><td class="good">Favorable</td><td>Material ambition, unconventional gains</td></tr>
+      <tr><td>☋ Ketu</td><td>Vrishchika</td><td>5°12'</td><td>Vishakha P4</td><td class="good">Spiritual</td><td>Past-life occult wisdom, liberation energy</td></tr>
+    </table>
+  </div>
+
+  <div class="grid2">
+    <div class="card green">
+      <div class="card-title"><span class="card-icon">💪</span> Strongest Planets (Kaam aayenge)</div>
+      <p><span class="highlight">1. Jupiter (Uchcha)</span> — Hamsa Yoga. Aapki greatest asset. Jab bhi aap dharma pe chalo, yeh graha aapko protect karta hai.<br><br>
+      <span class="highlight">2. Mars (Sva Rashi)</span> — Scorpio mein own house. Willpower aur execution force. Koi bhi kaam uthao, iss planet ki energy from karta hai.<br><br>
+      <span class="highlight">3. Rahu (Favorable)</span> — Material growth ka engine. Technology, foreign, unconventional — yahan gains aayenge.</p>
+    </div>
+    <div class="card red">
+      <div class="card-title"><span class="card-icon">🔻</span> Weak Planets (Dhyan do)</div>
+      <p><span class="warn">1. Mercury (Rx + Combust)</span> — Aapka Atmakaraka combust hai. Communication, decisions, aur self-expression affected. Baar baar sochte ho, phir bhi doubt rehta hai.<br><br>
+      <span class="warn">2. Saturn (H12)</span> — Cancer Lagna mein 12th house. Losses ka graha loss ke ghar mein — Vimala Yoga banta hai, par expenditure aur isolation ka risk bhi hai.<br><br>
+      <span class="warn">3. Sun (Enemy sign)</span> — Father ke saath ya authority figures ke saath friction possible.</p>
+    </div>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title"><span class="card-icon">🔥</span> Scorpio Stellium — Aapka Secret Power</div>
+    <p>Aapke chart mein <span class="highlight">Sun + Mars + Mercury + Ketu</span> sab Scorpio mein hain. Yeh ek extraordinary concentration hai. Classical texts mein ise "Vrishchika Yoga" jaisi sthiti kehte hain.</p>
+    <p>Iska result: <span class="good">Aap kisi bhi cheez ki neeche tak jaate ho.</span> Psychology, secrets, power structures — aap naturally samajhte ho yeh sab. Doosron ko jo 5 saal lagta hai samajhne mein, aap 5 mahine mein samajh lete ho.</p>
+    <p><span class="warn">Downside:</span> Iss stellium ka dark side hai obsessive thinking, revenge tendency, aur trust issues. Ketu ki present se yeh aur bhi intense ho jaata hai.</p>
+  </div>
+</div>
+
+<!-- ====== SHANI ====== -->
+<div id="shani" class="section">
+  <div class="card red">
+    <div class="card-title"><span class="card-icon">⚫</span> Shani Prokop — Aapki Position</div>
+    <div class="alert alert-warn">⚠️ Shani currently aapke liye MODERATE stress level mein hai. Poora Prokop nahi hai, par dhyan dena zaroori hai.</div>
+    <p>Shani aapke chart mein Gemini mein hai — <span class="highlight">H12 (Cancer Lagna) ya H11 (Leo Lagna)</span> mein. Dono cases mein Shani ek specific pattern deta hai aapko.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card purple">
+      <div class="card-title"><span class="card-icon">📊</span> Shani Prokop Level</div>
+      <div class="meter-label"><span>Prokop Intensity</span><span>60%</span></div>
+      <div class="meter-bar"><div class="meter-fill" style="width:60%;background:linear-gradient(90deg,#e53e3e,#dd6b20)"></div></div>
+      <div class="meter-label"><span>Protection Level</span><span>55%</span></div>
+      <div class="meter-bar"><div class="meter-fill" style="width:55%;background:linear-gradient(90deg,#38a169,#3182ce)"></div></div>
+      <div class="meter-label"><span>Vimala Yoga Kavach</span><span>70%</span></div>
+      <div class="meter-bar"><div class="meter-fill" style="width:70%;background:linear-gradient(90deg,#805ad5,#c9a227)"></div></div>
+      <p style="margin-top:8px;font-size:0.75rem">Vimala Yoga (Shani in H12) partially converts Shani's negativity into spiritual strength</p>
+    </div>
+    <div class="card blue">
+      <div class="card-title"><span class="card-icon">📅</span> Shani Sade Sati Check</div>
+      <p>Aapka Chandra Kumbha (Aquarius) mein hai. Sade Sati tab aati hai jab Shani Makar, Kumbha, ya Meena mein hoti hai.</p>
+      <p><span class="warn">Last Sade Sati:</span> ~2017–2023 (Shani Makar → Kumbha → Meena transit). Aap iss mein se guzre — yahi period aapke liye mentally tough raha hoga.</p>
+      <p><span class="good">Good News:</span> Current mein Shani Kumbha se aage nikal chuka hai. <span class="good">Sade Sati khatam ho gayi hai (approx 2023).</span></p>
+      <p><span class="info">Next Sade Sati:</span> ~2044 tak nahi aayegi. Abhi relief period hai.</p>
+    </div>
+  </div>
+
+  <div class="card gold">
+    <div class="card-title"><span class="card-icon">🎭</span> Shani Aapko Kya Deta Hai</div>
+    <p><span class="highlight">Shani H12 mein (Cancer Lagna) — Vimala Yoga:</span></p>
+    <p>• <span class="good">Positive:</span> Jo log aapko hurt karne ki koshish karte hain, unhe Shani khud punish karta hai. Aapको khud revenge nahi lena padta.<br>
+    • <span class="good">Positive:</span> Spiritual practice mein extraordinary progress hoti hai — meditation, mantra, seclusion aapko recharge karta hai.<br>
+    • <span class="good">Positive:</span> Hidden enemies eventually expose ho jaate hain.<br>
+    • <span class="warn">Negative:</span> Unnecessary expenditure, especially on people jo deserve nahi karte.<br>
+    • <span class="warn">Negative:</span> Self-isolation tendencies — kabhi kabhi zaroorat se zyada akele rehte ho.<br>
+    • <span class="warn">Negative:</span> Sleep issues, subconscious anxiety, late night overthinking.</p>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title"><span class="card-icon">🛡️</span> Shani Se Bachne Ke Practical Upay</div>
+    <p>1. <span class="highlight">Har Shanivar</span>: Sarson ke tel ka deepak peepal ke neeche jalao. Koi baat nahi ek chhota sa deepak.<br>
+    2. <span class="highlight">Shani Mantra</span>: "ॐ शं शनैश्चराय नमः" — 108 baar Shanivar subah<br>
+    3. <span class="highlight">Neeli cheez se parhej Shanivar ko</span>: Kuch log kehte hain neel rang Shani ko activate karta hai<br>
+    4. <span class="highlight">Kale til</span>: Shanivar ko kale til ki khichdi ya kaale til baahar pakshi ko khilao<br>
+    5. <span class="highlight">Garib aur mazdooron ki madad</span>: Shani sabse zyada khush hota hai jab tum lower-class logon ki seva karte ho — yeh sach mein powerful remedy hai<br>
+    6. <span class="warn">Shanivar ko kisi se udhar mat lo, naye kaam mat shuru karo</span></p>
+  </div>
+</div>
+
+<!-- ====== NAAM & TRUST ====== -->
+<div id="naam" class="section">
+  <div class="card gold">
+    <div class="card-title"><span class="card-icon">📛</span> Kis Naam Valon Se Door Raho</div>
+    <div class="alert alert-warn">⚠️ Yeh NAAM-based analysis hai — individual exceptions hamesha hote hain. Naam ek indicator hai, personal kundali nahi.</div>
+    
+    <p style="margin-bottom:10px">Aapka Nakshatra Shatabhisha (Rahu-ruled) + Moon Kumbha (Shani-ruled) + Scorpio stellium (Mangal-ruled) — in tino ka combination specific naam-letters ke saath better ya worse resonate karta hai.</p>
+
+    <div class="name-card name-bad">
+      <div class="nname" style="color:#fc8181">🚫 Door Raho (Potentially Challenging)</div>
+      <p><span class="warn">R, Ra, Re, Ri se shuru hone wale naam</span> — Rahu/Mars energy amplify karti hai. Ye log aapke Rahu ko trigger karte hain — sometimes obsession, sometimes betrayal. <br>Examples: Rahul, Rajesh, Rakesh, Rohit, Ravi, Riya, Rani</p>
+    </div>
+    <div class="name-card name-bad">
+      <div class="nname" style="color:#fc8181">🚫 Ke aur Ka letters</div>
+      <p><span class="warn">Ka, Ki, Ke, Ko se shuru hone wale</span> — Aapke 8th house ya Scorpio energy se clash. Trust issues ho sakte hain. <br>Examples: Kavya, Karishma, Komal (romantic context mein careful)</p>
+    </div>
+    <div class="name-card name-bad">
+      <div class="nname" style="color:#fc8181">⚠️ Dhyan Do (Careful)</div>
+      <p><span class="warn">Vi, Ve se shuru hone wale naam</span> — Venus resonance aapke 7H Shukra ke saath complex ho sakti hai financially.<br>Examples: Vivek, Vikas, Vijay (professional rivalry possible), Veena, Vipul</p>
+    </div>
+  </div>
+
+  <div class="card green">
+    <div class="card-title"><span class="card-icon">✅</span> Inse Nazdiki Banao (Compatible Names)</div>
+    <div class="name-card name-good">
+      <div class="nname" style="color:#68d391">💚 Best Resonance</div>
+      <p><span class="good">A, Aa, An se shuru hone wale naam</span> — Jupiter/Venus harmony. Ye log aapko ground karte hain aur genuinely support karte hain.<br>Examples: Aakash, Aman (aapka khud ka naam!), Amit, Anil, Anita, Anjali, Ananya</p>
+    </div>
+    <div class="name-card name-good">
+      <div class="nname" style="color:#68d391">💚 Good Compatibility</div>
+      <p><span class="good">S, Sa, Su se shuru hone wale naam</span> — Shani aur Surya resonance. Disciplined, reliable logon ki energy.<br>Examples: Suresh, Sandeep, Sanjay, Sunita, Sarita, Shivam</p>
+    </div>
+    <div class="name-card name-good">
+      <div class="nname" style="color:#68d391">💚 Neutral to Positive</div>
+      <p><span class="good">P, Pa, Pr se shuru hone wale naam</span> — Jupiter frequency. Wise, trustworthy, dharmic energy.<br>Examples: Priya, Pradeep, Prakash, Pawan, Pooja, Pallavi</p>
+    </div>
+    <div class="name-card name-neutral">
+      <div class="nname" style="color:#90cdf4">💙 Neutral</div>
+      <p>Ma, Mi, Mo, Di, De, Na, Ni — Moderate compatibility. Life events pe depend karta hai.</p>
+    </div>
+  </div>
+
+  <div class="card purple">
+    <div class="card-title"><span class="card-icon">🔍</span> Kisse Trust Karo, Kisse Nahi</div>
+    <p><span class="highlight">Trust IN Karo:</span><br>
+    • <span class="good">Jo log quietly kaam karte hain, bade-bade daave nahi karte</span> — Shatabhisha Moon aisi energy se naturally align hoti hai<br>
+    • <span class="good">Jo apni mistakes maante hain</span> — Jupiter exalted waale log yeh test easily pass karte hain<br>
+    • <span class="good">Jo aapse kuch maangne se pahle kuch dete hain</span><br>
+    • <span class="good">Bade aur experienced log (Saturn H11/H12 energy)</span></p>
+    <hr class="divider">
+    <p><span class="highlight">Trust MAT Karo:</span><br>
+    • <span class="warn">Jo bahut jaldi "best friend" ban jaate hain</span> — Rahu ka pattern<br>
+    • <span class="warn">Jo aapke secrets share karne ke liye push karte hain jaldi</span><br>
+    • <span class="warn">Jo har cheez mein aapko compliment karte hain without criticism</span><br>
+    • <span class="warn">Jo success mein milte hain, struggle mein gayab ho jaate hain</span><br>
+    • <span class="warn">Flashy, overtly confident people — Scorpio aur Rahu ka illusion bade dekha hai</span></p>
+  </div>
+
+  <div class="card blue">
+    <div class="card-title"><span class="card-icon">👥</span> Kaunse Log Aapki Life Mein Sahi Hain</div>
+    <p><span class="highlight">Rashi-based compatibility (friendship/mentor/support):</span></p>
+    <p><span class="good">✅ Kumbha (Aquarius)</span> — Same Rashi: deep samajh, emotional resonance<br>
+    <span class="good">✅ Mithuna (Gemini)</span> — Saturn connection, intellectual friendship<br>
+    <span class="good">✅ Tula (Libra)</span> — Venus resonance, balanced friendship<br>
+    <span class="good">✅ Mesha (Aries)</span> — Mars energy complements aapka Scorpio Mars<br>
+    <span class="warn">⚠️ Vrishabha (Taurus)</span> — Rahu axis conflict, material jealousy possible<br>
+    <span class="warn">⚠️ Simha (Leo)</span> — Sun-Scorpio tension, ego clashes<br>
+    <span class="warn">⚠️ Karka (Cancer)</span> — Over-emotional energy overwhelm kar sakti hai aapko</p>
+  </div>
+</div>
+
+<!-- ====== RISHTE ====== -->
+<div id="rishte" class="section">
+  <div class="card gold">
+    <div class="card-title"><span class="card-icon">💫</span> Aapka Relationship Pattern</div>
+    <p>Aapke chart mein <span class="highlight">Shukra Makar (Capricorn) mein</span> hai — yeh romantic love ka main significator hai. Makar mein Shukra ka matlab: <span class="good">aap pyaar mein serious ho, casual nahi.</span> Aap tab tak dil nahi dete jab tak trust nahi banta.</p>
+    <p>Aapke liye relationships <span class="highlight">slow build</span> hoti hain — pahle respect, phir trust, phir love. Agar koi aapko first week mein hi "I love you" bolne lagta hai, <span class="warn">yeh red flag hai aapke liye.</span></p>
+  </div>
+
+  <div class="grid2">
+    <div class="card green">
+      <div class="card-title"><span class="card-icon">❤️</span> Aapki Relationship Strengths</div>
+      <p>• <span class="good">Ek baar commit karo toh pure</span> — half-hearted nahi hote<br>
+      • <span class="good">Partner ke liye sab kuch karne ki capacity</span><br>
+      • <span class="good">Loyalty unmatched hai</span> — Scorpio + Capricorn Venus combo<br>
+      • <span class="good">Depth — surface-level nahi, soul-level connect chahiye aapko</span><br>
+      • <span class="good">Jupiter H7 aspect (Cancer Lagna)</span> — blessings hain marriages/partnerships par</p>
+    </div>
+    <div class="card red">
+      <div class="card-title"><span class="card-icon">💔</span> Aapki Relationship Challenges</div>
+      <p>• <span class="warn">Emotional expression mushkil lagti hai</span> — partner ko lagta hai "yeh feel nahi karta"<br>
+      • <span class="warn">Jealousy ka streak</span> — Scorpio stellium ka side effect<br>
+      • <span class="warn">Control tendency</span> — secretly chahte ho sab predictable ho<br>
+      • <span class="warn">Past hurts ko andar rakhte ho</span> — Shatabhisha Moon forgives but doesn't forget<br>
+      • <span class="warn">High standards</span> — iss wajah se akele rehna padta hai kabhi kabhi</p>
+    </div>
+  </div>
+
+  <div class="card purple">
+    <div class="card-title"><span class="card-icon">💍</span> Vivah (Marriage) Indication</div>
+    <div class="alert alert-gold">💛 Jupiter Mahadasha – Venus Antardasha (~May 2026 – Jan 2029) aapke liye MOST favorable period hai relationship formalization ke liye</div>
+    <p><span class="highlight">Spouse Indicators (Shukra + H7 analysis):</span><br>
+    • Aapki life partner likely <span class="good">practical, ambitious, grounded</span> hogi — dreamy ya overly emotional nahi<br>
+    • <span class="good">Older in maturity</span> ya thodi badi umar mein bhi ho sakti hai<br>
+    • Career-oriented ya education mein strong<br>
+    • <span class="good">Capricorn/Taurus/Virgo Rashi</span> ki ho sakti hai (earth sign dominance)<br>
+    • Jupiter ka H7 aspect = <span class="good">educated, dharmic, family-oriented</span></p>
+    <p><span class="warn">Warning:</span> Jaldi mein shaadi mat karna. Scorpio energy jab hurt hoti hai toh recover karna bahut mushkil hota hai. Dheeraj rakho.</p>
+  </div>
+
+  <div class="card blue">
+    <div class="card-title"><span class="card-icon">👨‍👩‍👧</span> Family Dynamics</div>
+    <p><span class="highlight">Mata (Mother):</span> Moon H8 mein (Cancer Lagna) — mata ke saath deep emotional bond hai par kabhi kabhi unexpressed. Unke liye bahut kuch feel karte ho jo bol nahi paate.</p>
+    <p><span class="highlight">Pita (Father):</span> Sun enemy sign mein H6 — father ke saath ya authority figures ke saath friction possible rahi hogi. Unka career ya health mein challenges rahe honge.</p>
+    <p><span class="highlight">Bhai-Bahan:</span> Mars strong — protective tendency towards siblings. Unke liye fight bhi karte ho.</p>
+  </div>
+</div>
+
+<!-- ====== LADKIYAN ====== -->
+<div id="ladkiyan" class="section">
+  <div class="card gold">
+    <div class="card-title"><span class="card-icon">💝</span> Konsi Ladkiyon Se Banao Rishta</div>
+    <div class="alert alert-info">ℹ️ Yeh Rashi aur nakshatra-based indicators hain. Actual compatibility ke liye full kundali milan zaroori hai.</div>
+  </div>
+
+  <div class="card green">
+    <div class="card-title"><span class="card-icon">✅</span> Best Compatible Rashis for Aap</div>
+    
+    <div class="name-card name-good">
+      <div class="nname" style="color:#68d391">🌟 Makar (Capricorn) — Best Match</div>
+      <p>Aapka Shukra Makar mein hai — iss Rashi ki ladki se natural resonance hogi. Both serious about life, both ambitious, both loyal. Yeh relationship slowly shuru hogi par bahut stable hogi.</p>
+    </div>
+    
+    <div class="name-card name-good">
+      <div class="nname" style="color:#68d391">🌟 Kanya (Virgo) — Excellent</div>
+      <p>Mercury-ruled sign. Aapka Atmakaraka Mercury hai — Kanya ki ladki aapko intellectually stimulate karegi. Practical, clean, honest — aapke Shatabhisha Moon se amazing match.</p>
+    </div>
+    
+    <div class="name-card name-good">
+      <div class="nname" style="color:#68d391">💚 Vrishabha (Taurus) — Very Good</div>
+      <p>Shukra ki own Rashi. Earth energy — grounding effect aap par. Reliable, beautiful, family-oriented. Rahu Taurus mein hai aapka — iss Rashi se financial gains bhi possible partnership mein.</p>
+    </div>
+    
+    <div class="name-card name-good">
+      <div class="nname" style="color:#68d391">💚 Kumbha (Aquarius) — Strong Intellectual Bond</div>
+      <p>Aapka apna Chandra Rashi. Iss Rashi ki ladki aapko deeply samjhegi — emotional communication zyada easy hogi. Both independent, both thinkers. Risk: kabhi kabhi dono hi emotionally unavailable ho jaate hain.</p>
+    </div>
+    
+    <div class="name-card name-good">
+      <div class="nname" style="color:#68d391">💚 Meen (Pisces) — Deep Spiritual Connection</div>
+      <p>Jupiter Pisces ko bhi rule karta hai. Jupiter-blessed ladki aapke Jupiter exalted se resonate karegi. Spiritual, emotional depth, creative — aapko balance degi.</p>
+    </div>
+  </div>
+
+  <div class="card red">
+    <div class="card-title"><span class="card-icon">⚠️</span> Konsi Ladkiyon Se Door Raho</div>
+    
+    <div class="name-card name-bad">
+      <div class="nname" style="color:#fc8181">🚫 Simha (Leo) — Difficult</div>
+      <p>Sun-Scorpio clash. Leo ladki ka ego aur aapka Scorpio intensity = constant power struggle. Both want to dominate in different ways. Long-term painful ho sakta hai.</p>
+    </div>
+    
+    <div class="name-card name-bad">
+      <div class="nname" style="color:#fc8181">🚫 Vrishchika (Scorpio) — Handle With Care</div>
+      <p>Too much intensity squared. Both secretive, both suspicious, both possessive. Initially magnetic attraction hogi, par long-term mein yeh combination explosive ho sakta hai. Sirf tabhi pursue karo jab dono mature ho.</p>
+    </div>
+    
+    <div class="name-card name-bad">
+      <div class="nname" style="color:#fc8181">⚠️ Mithuna (Gemini) — Mixed</div>
+      <p>Gemini ki fickle nature aur aapki depth-seeking nature clash karti hai. Aap serious ho, woh playful — frustration aayegi. Saturn Gemini mein hai aapka — kabhi kabhi Saturn-like weight feel hoga iss relationship mein.</p>
+    </div>
+    
+    <div class="name-card name-bad">
+      <div class="nname" style="color:#fc8181">⚠️ Mesh (Aries) — Physical attraction, emotional mismatch</div>
+      <p>Mars same sign mein hai — physical aur intellectual attraction strong hogi. Par Aries ki impulsiveness aur aapki caution = regular arguments. Short-term exciting, long-term tiring.</p>
+    </div>
+  </div>
+
+  <div class="card purple">
+    <div class="card-title"><span class="card-icon">💡</span> Relationship Mein Aapke Liye Important Signs</div>
+    <p><span class="highlight">Jo cheezein aapko ek ladki mein chahiye (chart ke hisaab se):</span><br>
+    • <span class="good">Intellectual depth</span> — stupid conversation bore kar deti hai aapko jaldi<br>
+    • <span class="good">Independence</span> — clingy personality aapko suffocate karti hai<br>
+    • <span class="good">Honesty over sweetness</span> — aap jhooth detect kar lete ho easily (Scorpio power)<br>
+    • <span class="good">Ambition</span> — Capricorn Venus = aap lazy partners attract nahi karte naturally<br>
+    • <span class="good">Spiritual ya philosophical inclination</span> — Shatabhisha Moon ka requirement</p>
+    <p><span class="warn">Jo kabhi accept mat karo:</span><br>
+    • Manipulation — Scorpio stellium isko detect karta hai par sometimes too late<br>
+    • Public humiliation ya belittling — Jupiter exalted ka self-respect bahut sensitive area hai<br>
+    • Financial irresponsibility — Shukra Makar iska burden uthata hai aur suffer karta hai</p>
+  </div>
+</div>
+
+<!-- ====== DASHA FUTURE ====== -->
+<div id="dasha" class="section">
+  <div class="card gold">
+    <div class="card-title"><span class="card-icon">⏳</span> Aapka Dasha Map — Past to Future</div>
+  </div>
+
+  <div class="timeline">
+    <div class="titem past">
+      <div class="t-year">2002 – 2018</div>
+      <div class="t-dasha">Rahu Mahadasha</div>
+      <div class="t-text">Childhood aur early teen years. Rahu ne identity mein confusion aur shifting circumstances diye. Unconventional environment, possibly frequent changes in studies ya family situations. Intense experiences jo mature banate hain bachpan se hi.</div>
+    </div>
+    
+    <div class="titem past">
+      <div class="t-year">2018 – ~Oct 2020</div>
+      <div class="t-dasha">Jupiter-Jupiter Antardasha</div>
+      <div class="t-text">Jupiter Mahadasha start — fresh beginning, new horizons. Agar higher education shuru ki ho, yeh period ka hai. Clarity aur direction ka feeling aaya hoga. Spiritually bhi awakening ho sakta hai.</div>
+    </div>
+    
+    <div class="titem past">
+      <div class="t-year">Oct 2020 – Apr 2023</div>
+      <div class="t-dasha">Jupiter-Saturn Antardasha</div>
+      <div class="t-text">Jupiter Mahadasha mein Shani Antardasha = discipline + delays. COVID years. Struggle par growth ka foundation bana. Kuch cheezein rok gayi hongi par roots mazboot hue. Sade Sati bhi overlap ki — mentally demanding period tha.</div>
+    </div>
+    
+    <div class="titem past">
+      <div class="t-year">Apr 2023 – ~Jul 2025</div>
+      <div class="t-dasha">Jupiter-Mercury Antardasha</div>
+      <div class="t-text">Studies, writing, communication, skills mein progress. Mercury Rx combust hai — results delayed ho sakte hain. Par knowledge accumulation iss period mein strong raha hoga. Exams, competitions, intellectual work ke liye active period.</div>
+    </div>
+    
+    <div class="titem now">
+      <div class="t-year">~Jul 2025 – May 2026 ← ABHI</div>
+      <div class="t-dasha">Jupiter-Ketu Antardasha 🔴 CURRENT</div>
+      <div class="t-text"><strong>Abhi ka period:</strong> Ketu Antardasha = past karma visible ho raha hai. Internal churning, spiritual pull, kuch cheezein suddenly khatam ho rahi hain. Romantic relationships mein disruption possible. Ek phase khatam ho raha hai — naya shuru hone wala hai. Yeh clearing phase hai. Apne andar dekho, bahar zyada mat bhaago abhi.</div>
+    </div>
+    
+    <div class="titem future">
+      <div class="t-year">~May 2026 – Jan 2029</div>
+      <div class="t-dasha">Jupiter-Venus Antardasha ✨ NEXT</div>
+      <div class="t-text"><strong>Coming soon — ek bahut achha period:</strong> Venus H7 mein + Jupiter exalted ka aspect. Relationships, love, partnerships, creative work, financial improvement — sab ke indicators hain. Agar shaadi karni hai toh yeh window bahut favorable hai. Jeevan mein sweetness aayegi. Opportunities knock karengi.</div>
+    </div>
+    
+    <div class="titem future">
+      <div class="t-year">Jan 2029 – May 2031</div>
+      <div class="t-dasha">Jupiter-Sun Antardasha</div>
+      <div class="t-text">Career aur public recognition ka period. Sun H6 (Cancer Lagna) — competition mein victory, authority se recognition. Leadership roles mein aane ka time. Agar career mein established hona hai, yeh period crucial hai.</div>
+    </div>
+    
+    <div class="titem future">
+      <div class="t-year">May 2031 – Nov 2032</div>
+      <div class="t-dasha">Jupiter-Moon Antardasha</div>
+      <div class="t-text">Emotional fulfillment, family matters. Home settlement. Mother ke saath relationship matters. Inner peace ka period.</div>
+    </div>
+    
+    <div class="titem future">
+      <div class="t-year">Aug 2034 – Aug 2053</div>
+      <div class="t-dasha">Shani Mahadasha (19 years)</div>
+      <div class="t-text"><strong>Aapki 30s-50s:</strong> Shani H12 ya H11 mein hai. Yeh long period mein slow-but-sure progress, karmic lessons, aur eventual solid establishment. Saturn Mahadasha log grind karte hain — par end result permanent hota hai. Jo Jupiter Mahadasha mein build kiya woh yahan mature hoga.</div>
+    </div>
+  </div>
+
+  <div class="card orange" style="margin-top:1rem">
+    <div class="card-title"><span class="card-icon">🔮</span> 2026–2030 Forecast (Broad)</div>
+    <p><span class="good">✅ 2026 (May onwards):</span> Relationships improve, financial clarity, creative opportunities<br>
+    <span class="good">✅ 2027:</span> Jupiter-Venus peak — possibly most pleasant year of this decade<br>
+    <span class="info">↗ 2028:</span> Growth continues, possible relocation or major opportunity<br>
+    <span class="info">↗ 2029:</span> Career recognition begins, leadership opportunities<br>
+    <span class="warn">⚠️ 2034:</span> Shani Mahadasha start — prepare ka time. Finances solid rakho, frivolous spending band karo, skills build karo.</p>
+  </div>
+</div>
+
+<!-- ====== CAREER ====== -->
+<div id="career" class="section">
+  <div class="card gold">
+    <div class="card-title"><span class="card-icon">💼</span> Aapke Liye Best Career Paths</div>
+    <div class="alert alert-good">✅ Scorpio stellium + Jupiter exalted + Rahu Taurus = Research, investigation, transformation, aur knowledge-based fields aapke liye naturally suited hain.</div>
+  </div>
+
+  <div class="grid3">
+    <div class="card purple">
+      <div class="card-title" style="font-size:0.8rem"><span class="card-icon">🔬</span> Research / Analysis</div>
+      <p style="font-size:0.75rem">Deep investigation suited hai. Data science, market research, criminal investigation, forensics, scientific research</p>
+    </div>
+    <div class="card blue">
+      <div class="card-title" style="font-size:0.8rem"><span class="card-icon">🧠</span> Psychology / Counseling</div>
+      <p style="font-size:0.75rem">Scorpio + Shatabhisha = natural understanding of human psyche. Therapy, counseling, life coaching</p>
+    </div>
+    <div class="card green">
+      <div class="card-title" style="font-size:0.8rem"><span class="card-icon">✍️</span> Writing / Teaching</div>
+      <p style="font-size:0.75rem">Atmakaraka Mercury = writing/knowledge transmission. Academic writing, journalism, teaching</p>
+    </div>
+    <div class="card orange">
+      <div class="card-title" style="font-size:0.8rem"><span class="card-icon">💻</span> Technology</div>
+      <p style="font-size:0.75rem">Rahu Taurus H11 = unconventional tech fields. Cybersecurity, AI research, data engineering</p>
+    </div>
+    <div class="card red">
+      <div class="card-title" style="font-size:0.8rem"><span class="card-icon">⚖️</span> Law / Finance</div>
+      <p style="font-size:0.75rem">Jupiter exalted = law, ethical finance, administration. Tax law, constitutional matters</p>
+    </div>
+    <div class="card gold">
+      <div class="card-title" style="font-size:0.8rem"><span class="card-icon">🔮</span> Occult Sciences</div>
+      <p style="font-size:0.75rem">Ketu Scorpio + Shatabhisha = Jyotish, healing arts, spiritual counseling naturally fits</p>
+    </div>
+  </div>
+
+  <div class="card purple">
+    <div class="card-title"><span class="card-icon">📈</span> Career Strategy for Aap</div>
+    <p><span class="highlight">1. Specialization over generalization:</span> <span class="good">Ek field mein deep jaao — breadth se nahi, depth se bano valuable.</span> Aapka Scorpio stellium surface-level work mein boring ho jaata hai.</p>
+    <p><span class="highlight">2. Build credentials quietly:</span> Shatabhisha Moon self-promotion dislike karta hai — par credentials aur results bolte hain. Results deliver karo, promotion apne aap aayegi.</p>
+    <p><span class="highlight">3. Avoid office politics:</span> Jupiter exalted ka dharmic compass aapko politics mein uncomfortable feel karaata hai. Sahi hai — distance rakho. Kaam karo, politics mat karo.</p>
+    <p><span class="highlight">4. Jupiter Mahadasha (till 2034):</span> <span class="good">Yeh decade aapke career establishment ka hai.</span> Waste mat karo. Seekhte raho, skills build karo, connections banao.</p>
+    <p><span class="warn">5. Business timing:</span> Agar khud ka kuch shuru karna hai — Jupiter-Venus Antardasha (May 2026–Jan 2029) best window hai.</p>
+  </div>
+</div>
+
+<!-- ====== UPAY ====== -->
+<div id="upay" class="section">
+  <div class="card gold">
+    <div class="card-title"><span class="card-icon">🙏</span> Aapke Liye Tailored Upay (Remedies)</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card purple">
+      <div class="card-title"><span class="card-icon">🕉️</span> Ishta Devata</div>
+      <p><span class="highlight">Primary:</span> <span class="good">Maa Lakshmi</span> — Jaimini Karakamsha se primary indicator<br><br>
+      <span class="highlight">Secondary:</span> <span class="good">Lord Shiva (Neelakantha)</span> — Shatabhisha + Scorpio + Varuna connection<br><br>
+      Dono ki upasana karo — ek material aur dharmic shakti ke liye, doosra emotional peace aur transformation ke liye</p>
+    </div>
+    <div class="card green">
+      <div class="card-title"><span class="card-icon">📿</span> Daily Mantras</div>
+      <p><span class="highlight">Main Mantra (Lakshmi):</span><br>ॐ श्रीं महालक्ष्म्यै नमः<br>108 baar, subah<br><br>
+      <span class="highlight">Peace mantra (Shiva):</span><br>ॐ नमः शिवाय<br>108 baar, raat ko<br><br>
+      <span class="highlight">Jupiter (Hamsa Yoga):</span><br>ॐ ग्रां ग्रीं ग्रौं सः गुरवे नमः<br>Guruvar 108 baar</p>
+    </div>
+  </div>
+
+  <div class="card blue">
+    <div class="card-title"><span class="card-icon">🗓️</span> Weekly Routine</div>
+    <p><span class="highlight">Somvar (Monday):</span> Shiva puja, Bel patra, Shatabhisha Moon ka din — meditation practice<br>
+    <span class="highlight">Budhvar (Wednesday):</span> Mercury beej mantra — communication, decisions ke liye<br>
+    <span class="highlight">Guruvar (Thursday):</span> Jupiter ke liye puja — peela kapda, chana daal daan, Guru mantra<br>
+    <span class="highlight">Shukravar (Friday):</span> Maa Lakshmi puja — 16 consecutive Fridays ka vrat powerful hai<br>
+    <span class="highlight">Shanivar (Saturday):</span> Shani remedy — kale til, deepak, mazdooron ki madad</p>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title"><span class="card-icon">🎁</span> Daan (Charity) Schedule</div>
+    <p>• <span class="highlight">Guruvar:</span> Peela kapda, haldi, chana daal — brahmin ya teacher ko<br>
+    • <span class="highlight">Budhvar:</span> Hari mung daal, books, stationery — students ko<br>
+    • <span class="highlight">Shanivar:</span> Kale til, sarson ka tel, urad daal — garib aur mazdoor ko<br>
+    • <span class="highlight">Kisi bhi din:</span> Peepal ke ped ko jal chadhao (Jupiter + Vishnu energy)<br>
+    • <span class="highlight">Ketu remedy:</span> Do-rang ki razai, mixed grains — Ganesha mandir ya tantric sacred place</p>
+  </div>
+
+  <div class="card red">
+    <div class="card-title"><span class="card-icon">💎</span> Ratna (Gemstone) Suggestion</div>
+    <div class="alert alert-warn">⚠️ Gemstone always qualified Jyotishi se discuss karke pahno. Yeh broad indication hai.</div>
+    <p><span class="highlight">Yellow Sapphire (Pukhraj):</span> <span class="good">Jupiter exalted ka — most recommended.</span> Sona ya panchdhatu mein, index finger mein, Guruvar ko pahno<br><br>
+    <span class="highlight">Hessonite (Gomed):</span> Rahu ke liye — career mein acceleration. Ashtadhatu mein, middle finger, Shanivar ko<br><br>
+    <span class="warn">Avoid without consultation:</span> Ruby (Sun enemy sign mein), Emerald (Mercury weak hai)</p>
+  </div>
+
+  <div class="card purple">
+    <div class="card-title"><span class="card-icon">🧘</span> Sadhana (Spiritual Practice)</div>
+    <p>1. <span class="highlight">Pradosha Vrata</span> (Trayodashi) — mahine mein do baar, Shiva ke liye. Shatabhisha Moon ke liye most powerful.<br>
+    2. <span class="highlight">Ekadashi Vrata</span> — Vishnu/Jupiter ke liye<br>
+    3. <span class="highlight">Trataka</span> (candle gazing) — Shatabhisha's investigative nature ke liye perfect meditation<br>
+    4. <span class="highlight">Daily jal seva</span> — Varuna (Shatabhisha deity) ko jal arghya do — yeh aapki emotional balance maintain karta hai<br>
+    5. <span class="highlight">Bhagavata Purana ka nityapat</span> — daily ek page bhi kaafi hai (Jupiter's text)</p>
+  </div>
+</div>
+
+<!-- ====== PSYCHOLOGY ====== -->
+<div id="psychology" class="section">
+  <div class="card gold">
+    <div class="card-title"><span class="card-icon">🧠</span> Aap Andar Se Kaisa Feel Karte Ho</div>
+    <p>Aapka inner world <span class="highlight">bahut complex hai</span> — bahar se jo Aman dikhai deta hai woh andar ke Harsh se alag hai. Birth name "Harsh" (Mars energy, intensity) aur current name "Aman" (peace, Venus) — yeh dono aapke psyche ke do sides hain.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card purple">
+      <div class="card-title"><span class="card-icon">🌊</span> Emotional Pattern</div>
+      <p><span class="highlight">Shatabhisha Moon:</span> Aap feel bahut karte ho par express kam karte ho. Log samajhte hain aap "cool" ho ya "don't care" — reality mein aap andar se process kar rahe hote ho.<br><br>
+      <span class="highlight">Moon H8 (Cancer Lagna):</span> Trust poori tarah tab dete ho jab koi test pass kar leta hai — bina bataaye test. Yeh test automatic chalta rehta hai.<br><br>
+      <span class="highlight">Scorpio cluster:</span> Forgive karte ho. Forget nahi karte. Yeh aapki protection mechanism hai.</p>
+    </div>
+    <div class="card blue">
+      <div class="card-title"><span class="card-icon">💭</span> Mental Pattern</div>
+      <p><span class="highlight">Mercury Rx Scorpio:</span> Aap baar baar same cheez sochte ho — doosre perspective se dekh-dekh ke. Yeh weakness nahi, iss se aapke conclusions zyada durable hote hain.<br><br>
+      <span class="highlight">Jupiter exalted:</span> Ethical line aapke andar bahut clear hai — aap jante ho exactly kya galat hai, aur woh karna aapko seriously uncomfortable karta hai.<br><br>
+      <span class="highlight">Overanalyzing:</span> Real hai. Accept karo, aur ek time limit set karo decisions ke liye.</p>
+    </div>
+  </div>
+
+  <div class="card orange">
+    <div class="card-title"><span class="card-icon">🎭</span> Aapki Social Mask vs Real Self</div>
+    <p><span class="highlight">Bahar se log dekhte hain:</span> Calm, serious, self-sufficient, controlled, maybe aloof<br>
+    <span class="highlight">Andar se actually:</span> Intensely feeling, deeply loyal, constantly analyzing, secretly wanting deep connection<br><br>
+    <span class="good">Yeh gap hi aapkी greatest charm bhi hai</span> — jo log aapko truly jaante hain, woh feel karte hain ki koi rare gem mila hai unhe.</p>
+  </div>
+
+  <div class="card green">
+    <div class="card-title"><span class="card-icon">🚀</span> Aapki Hidden Superpowers</div>
+    <p>1. <span class="good">Bullshit detector — on permanently.</span> Aap phoney logon ko bahut jaldi read kar lete ho.<br>
+    2. <span class="good">Crisis mein calm.</span> Jab dusre panic karte hain, aap zyada focused ho jaate ho.<br>
+    3. <span class="good">Deep loyalty.</span> Jo aapka ban jaata hai, aap uske liye sab kuch kar sakte ho.<br>
+    4. <span class="good">Research depth.</span> Agar kuch jaanna ho truly, aap tab tak nahi rukte jab tak complete picture na mile.<br>
+    5. <span class="good">Dharmic compass.</span> Jupiter exalted — aap instinctively jaante ho kya sahi hai, kya nahi.</p>
+  </div>
+
+  <div class="card red">
+    <div class="card-title"><span class="card-icon">🪞</span> Growth Areas — Honest Mirror</div>
+    <p>1. <span class="warn">Vulnerability practice karo</span> — kamzori nahi hai yeh, intimacy ka raasta hai<br>
+    2. <span class="warn">Forgiveness active banao</span> — "main nahi bhulunga" ek jail bhi ban sakti hai sirf tere liye<br>
+    3. <span class="warn">Decisions mein deadline lo</span> — Mercury Rx ko infinite time nahi do, warna kabhi decide nahi karoge<br>
+    4. <span class="warn">Help maango</span> — Shatabhisha's lone wolf tendency aapko isolate kara sakti hai unnecessarily<br>
+    5. <span class="warn">Present moment</span> — Scorpio energy ya toh past analyze karti hai ya future plan karti hai; present mein rehna seekho</p>
+  </div>
+</div>
+
+</div><!-- end content -->
+
+<button class="sticker" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function show(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({top:80,behavior:'smooth'});
+}
+// animate meters on load
+setTimeout(()=>{
+  document.querySelectorAll('.meter-fill').forEach(m=>{
+    const w=m.style.width;m.style.width='0';
+    setTimeout(()=>m.style.width=w,100);
+  });
+},500);
+</script>
+</body>
+</html>
